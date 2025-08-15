@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RequestLab</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 420px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+
+    .header {
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      letter-spacing: 1px;
+    }
+
+    .box {
+      padding: 20px;
+    }
+
+    label {
+      font-size: 14px;
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      outline: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    input::placeholder {
+      color: #bbb;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .start {
+      background: #00c853;
+      color: white;
+      box-shadow: 0 0 10px rgba(0,200,83,0.6);
+    }
+    .start:hover { transform: scale(1.05); }
+
+    .stop {
+      background: #d50000;
+      color: white;
+      box-shadow: 0 0 10px rgba(213,0,0,0.6);
+    }
+    .stop:hover { transform: scale(1.05); }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      gap: 10px;
+    }
+
+    .card {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .success { background: rgba(0,200,83,0.2); color: #00e676; }
+    .error { background: rgba(213,0,0,0.2); color: #ff5252; }
+
+    .log {
+      margin-top: 15px;
+      font-size: 13px;
+      max-height: 150px;
+      overflow-y: auto;
+      background: #111;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      color: #0f0;
+    }
+
+    .log::-webkit-scrollbar {
+      width: 6px;
+    }
+    .log::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">⚡ RequestLab</div>
+    <div class="box">
+      <label>Target URL</label>
+      <input type="text" id="url" placeholder="http://localhost:3000/">
+
+      <label>Method</label>
+      <select id="method">
+        <option>GET</option>
+        <option>POST</option>
+      </select>
+
+      <label>Jumlah Request / detik</label>
+      <input type="number" id="rate" value="5" min="1">
+
+      <div class="buttons">
+        <button class="start" onclick="start()">Start</button>
+        <button class="stop" onclick="stop()">Stop</button>
+      </div>
+
+      <div class="stats">
+        <div class="card success">Success: <span id="successCount">0</span></div>
+        <div class="card error">Error: <span id="errorCount">0</span></div>
+      </div>
+
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <script>
+    let interval;
+    let successCount = 0;
+    let errorCount = 0;
+
+    function log(msg, isError = false) {
+      const el = document.getElementById("log");
+      const color = isError ? "#f55" : "#0f0";
+      el.innerHTML += `<span style="color:${color}">${msg}</span><br>`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function start() {
+      const url = document.getElementById("url").value;
+      const method = document.getElementById("method").value;
+      const rate = parseInt(document.getElementById("rate").value);
+
+      if (!url) {
+        alert("Masukkan URL dulu");
+        return;
+      }
+
+      log("▶ Mulai request ke " + url + " (" + method + ")");
+      interval = setInterval(() => {
+        fetch(url, { method })
+          .then(() => {
+            successCount++;
+            document.getElementById("successCount").innerText = successCount;
+            log("✓ Sent " + method);
+          })
+          .catch(() => {
+            errorCount++;
+            document.getElementById("errorCount").innerText = errorCount;
+            log("✗ Error", true);
+          });
+      }, 1000 / rate);
+    }
+
+    function stop() {
+      clearInterval(interval);
+      log("■ Stopped");
+    }
+  </script>
+</body>
+</html>
